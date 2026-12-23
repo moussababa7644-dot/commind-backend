@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
 
 
 @RestController
@@ -54,6 +54,23 @@ public class ProduitController {
         for (Produit produit : produits) {
 
             if (id.equals(produit.getId())) {
+                return ResponseEntity.ok(produit);
+            }
+        }
+
+        return ResponseEntity.notFound().build();
+    }
+
+    @PutMapping("/produits/{id}")
+    public ResponseEntity<Produit> modifierProduit(@PathVariable Long id,
+                                                   @RequestBody Produit nouveauProduit) {
+
+        for (Produit produit : produits) {
+
+            if (id.equals(produit.getId())) {
+                produit.setNom(nouveauProduit.getNom());
+                produit.setCategorie(nouveauProduit.getCategorie());
+                produit.setPrix(nouveauProduit.getPrix());
                 return ResponseEntity.ok(produit);
             }
         }
