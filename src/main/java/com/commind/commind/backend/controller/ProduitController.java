@@ -11,6 +11,7 @@ import java.util.List;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 
 @RestController
@@ -72,6 +73,20 @@ public class ProduitController {
                 produit.setCategorie(nouveauProduit.getCategorie());
                 produit.setPrix(nouveauProduit.getPrix());
                 return ResponseEntity.ok(produit);
+            }
+        }
+
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/produits/{id}")
+    public ResponseEntity<Void> supprimerProduit(@PathVariable Long id) {
+
+        for (Produit produit : produits) {
+
+            if (id.equals(produit.getId())) {
+                produits.remove(produit);
+                return ResponseEntity.noContent().build();
             }
         }
 

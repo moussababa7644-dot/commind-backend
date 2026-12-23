@@ -30,8 +30,9 @@ API Produits (stockage temporaire en mémoire) :
 | GET     | `/produits/{id}`  | Afficher un produit     |
 | POST    | `/produits`       | Ajouter un produit      |
 | PUT     | `/produits/{id}`  | Modifier un produit     |
+| DELETE  | `/produits/{id}`  | Supprimer un produit    |
 
-Prochaines étapes : DELETE, validation des données, connexion à PostgreSQL, puis clients, ventes et paiements.
+Prochaines étapes : validation des données, connexion à PostgreSQL, puis clients, ventes et paiements.
 
 ## Lancer le projet
 
