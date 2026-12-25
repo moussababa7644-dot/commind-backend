@@ -32,9 +32,20 @@ API Produits (données enregistrées dans PostgreSQL) :
 | PUT     | `/produits/{id}`  | Modifier un produit     |
 | DELETE  | `/produits/{id}`  | Supprimer un produit    |
 
+API Clients :
+
+| Méthode | URL                | Action                         |
+|---------|--------------------|--------------------------------|
+| GET     | `/clients`         | Lister les clients             |
+| GET     | `/clients?nom=...` | Rechercher un client par nom   |
+| GET     | `/clients/{id}`    | Afficher un client             |
+| POST    | `/clients`         | Ajouter un client              |
+| PUT     | `/clients/{id}`    | Modifier un client             |
+| DELETE  | `/clients/{id}`    | Supprimer un client            |
+
 Validation : un nom ou une catégorie vide, ou un prix négatif, renvoie une erreur 400 avec un message par champ.
 
-Prochaines étapes : clients, ventes et paiements.
+Prochaines étapes : ventes et paiements.
 
 ## Lancer le projet
 
