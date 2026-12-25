@@ -17,12 +17,12 @@ Objectif : remplacer le cahier et Excel par une seule application simple, utilis
 - Java 21
 - Spring Boot (API REST)
 - Maven
-- PostgreSQL (à venir)
+- PostgreSQL + Spring Data JPA
 - Frontend HTML / CSS / JavaScript (à venir)
 
 ## État actuel
 
-API Produits (stockage temporaire en mémoire) :
+API Produits (données enregistrées dans PostgreSQL) :
 
 | Méthode | URL               | Action                  |
 |---------|-------------------|-------------------------|
@@ -34,9 +34,11 @@ API Produits (stockage temporaire en mémoire) :
 
 Validation : un nom ou une catégorie vide, ou un prix négatif, renvoie une erreur 400 avec un message par champ.
 
-Prochaines étapes : connexion à PostgreSQL, puis clients, ventes et paiements.
+Prochaines étapes : clients, ventes et paiements.
 
 ## Lancer le projet
+
+Prérequis : PostgreSQL avec une base `commind`, et la variable d'environnement `DB_PASSWORD` (mot de passe de l'utilisateur `postgres`).
 
 ```bash
 ./mvnw spring-boot:run
