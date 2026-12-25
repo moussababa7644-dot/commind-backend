@@ -43,9 +43,19 @@ API Clients :
 | PUT     | `/clients/{id}`    | Modifier un client             |
 | DELETE  | `/clients/{id}`    | Supprimer un client            |
 
+API Ventes :
+
+| Méthode | URL             | Action                                                   |
+|---------|-----------------|----------------------------------------------------------|
+| GET     | `/ventes`       | Lister les ventes (les plus récentes d'abord)            |
+| GET     | `/ventes/{id}`  | Afficher une vente et ses lignes                         |
+| POST    | `/ventes`       | Créer une vente (total calculé, stock diminué)           |
+
+Exemple de vente : `{"clientId": 1, "lignes": [{"produitId": 1, "quantite": 10}]}`
+
 Validation : un nom ou une catégorie vide, ou un prix négatif, renvoie une erreur 400 avec un message par champ.
 
-Prochaines étapes : ventes et paiements.
+Prochaines étapes : paiements (complets et partiels), dettes clients, reçus.
 
 ## Lancer le projet
 

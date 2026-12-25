@@ -20,9 +20,9 @@ public class DonneesInitiales {
     CommandLineRunner chargerProduitsExemple(ProduitRepository produitRepository) {
         return args -> {
             if (produitRepository.count() == 0) {
-                produitRepository.save(new Produit("Ciment", "Construction", new BigDecimal("5500")));
-                produitRepository.save(new Produit("Peinture", "Construction", new BigDecimal("12000")));
-                produitRepository.save(new Produit("Marteau", "Outillage", new BigDecimal("2500")));
+                produitRepository.save(produitAvecStock("Ciment", "Construction", "5500", 100));
+                produitRepository.save(produitAvecStock("Peinture", "Construction", "12000", 30));
+                produitRepository.save(produitAvecStock("Marteau", "Outillage", "2500", 20));
             }
         };
     }
@@ -35,5 +35,11 @@ public class DonneesInitiales {
                 clientRepository.save(new Client("Fatoumata Diallo", "+223 66 00 00 02", "Bamako, Kalaban Coura"));
             }
         };
+    }
+
+    private static Produit produitAvecStock(String nom, String categorie, String prix, int stock) {
+        Produit produit = new Produit(nom, categorie, new BigDecimal(prix));
+        produit.setQuantiteStock(stock);
+        return produit;
     }
 }

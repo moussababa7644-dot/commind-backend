@@ -10,12 +10,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Intercepte les erreurs de validation (@Valid) de tous les contrôleurs
- * et renvoie une réponse 400 avec un message clair par champ.
+ * Transforme les erreurs de tous les contrôleurs en réponses JSON claires.
  */
 @RestControllerAdvice
 public class GestionnaireErreurs {
 
+    // Données invalides (@Valid) -> 400, un message par champ
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> gererErreursValidation(MethodArgumentNotValidException exception) {
@@ -27,5 +27,12 @@ public class GestionnaireErreurs {
         );
 
         return erreurs;
+    }
+
+    // Règle de gestion non respectée -> 400, un message
+    @ExceptionHandler(RegleMetierException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> gererRegleMetier(RegleMetierException exception) {
+        return Map.of("erreur", exception.getMessage());
     }
 }
