@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import jakarta.validation.Valid;
 
 
 @RestController
@@ -42,7 +43,7 @@ public class ProduitController {
     }
 
     @PostMapping("/produits")
-    public Produit ajouterProduit(@RequestBody Produit produit) {
+    public Produit ajouterProduit(@Valid @RequestBody Produit produit) {
         produit.setId(prochainId);
         prochainId++;
         produits.add(produit);
@@ -64,7 +65,7 @@ public class ProduitController {
 
     @PutMapping("/produits/{id}")
     public ResponseEntity<Produit> modifierProduit(@PathVariable Long id,
-                                                   @RequestBody Produit nouveauProduit) {
+                                                   @Valid @RequestBody Produit nouveauProduit) {
 
         for (Produit produit : produits) {
 

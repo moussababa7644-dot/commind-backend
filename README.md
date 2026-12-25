@@ -32,7 +32,9 @@ API Produits (stockage temporaire en mémoire) :
 | PUT     | `/produits/{id}`  | Modifier un produit     |
 | DELETE  | `/produits/{id}`  | Supprimer un produit    |
 
-Prochaines étapes : validation des données, connexion à PostgreSQL, puis clients, ventes et paiements.
+Validation : un nom ou une catégorie vide, ou un prix négatif, renvoie une erreur 400 avec un message par champ.
+
+Prochaines étapes : connexion à PostgreSQL, puis clients, ventes et paiements.
 
 ## Lancer le projet
 

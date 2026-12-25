@@ -1,12 +1,20 @@
 package com.commind.commind.backend.model;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
+
 import java.math.BigDecimal;
 
 public class Produit {
 
     private Long id;
+    @NotBlank(message = "Le nom du produit est obligatoire")
     private String nom;
+    @NotBlank(message = "La catégorie est obligatoire")
     private String categorie;
+    @NotNull(message = "Le prix est obligatoire")
+    @PositiveOrZero(message = "Le prix ne peut pas être négatif")
     private BigDecimal prix;
 
     public Produit() {
