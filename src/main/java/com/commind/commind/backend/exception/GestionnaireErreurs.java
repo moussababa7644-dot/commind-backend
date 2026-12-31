@@ -6,6 +6,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,5 +44,13 @@ public class GestionnaireErreurs {
     public Map<String, String> gererJsonIllisible(HttpMessageNotReadableException exception) {
         return Map.of("erreur", "Données illisibles : vérifiez le format JSON et les valeurs "
                 + "(modes de paiement possibles : ESPECES, ORANGE_MONEY, MOOV_MONEY, VIREMENT, AUTRE)");
+    }
+
+    // Paramètre d'URL mal écrit (ex. ?du=31-12-2026 ou ?statut=payee) -> 400
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> gererParametreInvalide(MethodArgumentTypeMismatchException exception) {
+        return Map.of("erreur", "Paramètre « " + exception.getName() + " » invalide : dates au format AAAA-MM-JJ, "
+                + "statut parmi NON_PAYEE, PARTIELLE, PAYEE");
     }
 }

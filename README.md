@@ -49,7 +49,9 @@ API Ventes :
 
 | Méthode | URL             | Action                                                   |
 |---------|-----------------|----------------------------------------------------------|
-| GET     | `/ventes`       | Lister les ventes (les plus récentes d'abord)            |
+| GET     | `/ventes`       | Historique (les plus récentes d'abord), filtres facultatifs `du`, `au`, `statut`, `clientId` |
+| GET     | `/ventes/{id}/recu` | Reçu de la vente (commerce, articles, total, payé, reste) |
+| GET     | `/tableau-de-bord` | Ventes et encaissé du jour, reste à recevoir, stock faible, top produits |
 | GET     | `/ventes/{id}`  | Afficher une vente et ses lignes                         |
 | POST    | `/ventes`       | Créer une vente (total calculé, stock diminué, paiement facultatif) |
 | POST    | `/ventes/{id}/paiements` | Ajouter un paiement (complet ou partiel) |
@@ -61,7 +63,7 @@ Modes de paiement : `ESPECES`, `ORANGE_MONEY`, `MOOV_MONEY`, `VIREMENT`, `AUTRE`
 
 Validation : un nom ou une catégorie vide, ou un prix négatif, renvoie une erreur 400 avec un message par champ.
 
-Prochaines étapes : historique filtré, reçus, tableau de bord, puis le frontend.
+Prochaines étapes : frontend (HTML, CSS, JavaScript), puis connexion et sécurité.
 
 ## Lancer le projet
 

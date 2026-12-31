@@ -1,7 +1,9 @@
 package com.commind.commind.backend.service;
 
+import com.commind.commind.backend.config.InfosCommerce;
 import com.commind.commind.backend.dto.DetteClientReponse;
 import com.commind.commind.backend.dto.PaiementRequete;
+import com.commind.commind.backend.dto.RecuReponse;
 import com.commind.commind.backend.dto.VenteReponse;
 import com.commind.commind.backend.dto.VenteRequete;
 import com.commind.commind.backend.exception.RegleMetierException;
@@ -9,6 +11,7 @@ import com.commind.commind.backend.model.Client;
 import com.commind.commind.backend.model.LigneVente;
 import com.commind.commind.backend.model.Paiement;
 import com.commind.commind.backend.model.Produit;
+import com.commind.commind.backend.model.StatutPaiement;
 import com.commind.commind.backend.model.Vente;
 import com.commind.commind.backend.repository.ClientRepository;
 import com.commind.commind.backend.repository.ProduitRepository;
@@ -17,7 +20,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -31,13 +36,16 @@ public class VenteService {
     private final VenteRepository venteRepository;
     private final ProduitRepository produitRepository;
     private final ClientRepository clientRepository;
+    private final InfosCommerce infosCommerce;
 
     public VenteService(VenteRepository venteRepository,
                         ProduitRepository produitRepository,
-                        ClientRepository clientRepository) {
+                        ClientRepository clientRepository,
+                        InfosCommerce infosCommerce) {
         this.venteRepository = venteRepository;
         this.produitRepository = produitRepository;
         this.clientRepository = clientRepository;
+        this.infosCommerce = infosCommerce;
     }
 
     /**
@@ -128,12 +136,54 @@ public class VenteService {
         vente.ajouterPaiement(new Paiement(requete.montant(), requete.mode(), LocalDateTime.now()));
     }
 
+    /**
+     * Historique des ventes, avec des filtres tous facultatifs :
+     * période (du / au, dates incluses), statut de paiement, client.
+     */
     @Transactional(readOnly = true)
-    public List<VenteReponse> listerVentes() {
-        return venteRepository.findAllByOrderByDateVenteDesc()
-                .stream()
+    public List<VenteReponse> listerVentes(LocalDate du, LocalDate au, StatutPaiement statut, Long clientId) {
+
+        if (du != null && au != null && du.isAfter(au)) {
+            throw new RegleMetierException("La date de début doit être avant la date de fin");
+        }
+
+        List<Vente> ventes;
+        if (du == null && au == null) {
+            ventes = venteRepository.findAllByOrderByDateVenteDesc();
+        } else {
+            LocalDateTime debut = (du != null ? du : LocalDate.of(2000, 1, 1)).atStartOfDay();
+            LocalDateTime fin = (au != null ? au : LocalDate.now()).atTime(LocalTime.MAX);
+            ventes = venteRepository.findByDateVenteBetweenOrderByDateVenteDesc(debut, fin);
+        }
+
+        return ventes.stream()
+                .filter(v -> statut == null || v.getStatut() == statut)
+                .filter(v -> clientId == null || (v.getClient() != null && clientId.equals(v.getClient().getId())))
                 .map(this::versReponse)
                 .toList();
+    }
+
+    /**
+     * Reçu d'une vente : informations du commerce + détail de la vente.
+     */
+    @Transactional(readOnly = true)
+    public Optional<RecuReponse> recu(Long venteId) {
+        return venteRepository.findById(venteId).map(vente -> {
+            VenteReponse v = versReponse(vente);
+            return new RecuReponse(
+                    infosCommerce.getNom(),
+                    infosCommerce.getVille(),
+                    infosCommerce.getTelephone(),
+                    String.format("V-%06d", v.id()),
+                    v.dateVente(),
+                    v.nomClient(),
+                    v.lignes(),
+                    v.total(),
+                    v.montantPaye(),
+                    v.resteAPayer(),
+                    v.statut(),
+                    v.paiements());
+        });
     }
 
     @Transactional(readOnly = true)
