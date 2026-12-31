@@ -40,7 +40,36 @@ public class Vente {
     @OneToMany(mappedBy = "vente", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<LigneVente> lignes = new ArrayList<>();
 
+    // Une vente peut recevoir plusieurs paiements (avance, puis le reste...)
+    @OneToMany(mappedBy = "vente", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Paiement> paiements = new ArrayList<>();
+
     public Vente() {
+    }
+
+    public void ajouterPaiement(Paiement paiement) {
+        paiement.setVente(this);
+        paiements.add(paiement);
+    }
+
+    // Somme des paiements reçus : toujours calculée, jamais saisie
+    public BigDecimal getMontantPaye() {
+        return paiements.stream()
+                .map(Paiement::getMontant)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    // Reste à payer = total - somme des paiements
+    public BigDecimal getResteAPayer() {
+        return total.subtract(getMontantPaye());
+    }
+
+    public StatutPaiement getStatut() {
+        BigDecimal paye = getMontantPaye();
+        if (paye.signum() == 0) {
+            return total.signum() == 0 ? StatutPaiement.PAYEE : StatutPaiement.NON_PAYEE;
+        }
+        return getResteAPayer().signum() <= 0 ? StatutPaiement.PAYEE : StatutPaiement.PARTIELLE;
     }
 
     // Garde les deux côtés de la relation cohérents
@@ -79,5 +108,9 @@ public class Vente {
 
     public List<LigneVente> getLignes() {
         return lignes;
+    }
+
+    public List<Paiement> getPaiements() {
+        return paiements;
     }
 }

@@ -11,11 +11,14 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
+@RequestMapping("/produits")
 public class ProduitController {
 
     private final ProduitService produitService;
@@ -24,25 +27,27 @@ public class ProduitController {
         this.produitService = produitService;
     }
 
-    @GetMapping("/produits")
-    public List<Produit> obtenirProduits() {
-        return produitService.listerProduits();
+    // GET /produits                        -> produits actifs
+    // GET /produits?inclureArchives=true   -> tous les produits
+    @GetMapping
+    public List<Produit> obtenirProduits(@RequestParam(defaultValue = "false") boolean inclureArchives) {
+        return produitService.listerProduits(inclureArchives);
     }
 
-    @GetMapping("/produits/{id}")
+    @GetMapping("/{id}")
     public ResponseEntity<Produit> rechercherProduit(@PathVariable Long id) {
         return produitService.trouverProduit(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @PostMapping("/produits")
+    @PostMapping
     public ResponseEntity<Produit> ajouterProduit(@Valid @RequestBody Produit produit) {
         Produit cree = produitService.ajouterProduit(produit);
         return ResponseEntity.status(HttpStatus.CREATED).body(cree);
     }
 
-    @PutMapping("/produits/{id}")
+    @PutMapping("/{id}")
     public ResponseEntity<Produit> modifierProduit(@PathVariable Long id,
                                                    @Valid @RequestBody Produit nouveauProduit) {
         return produitService.modifierProduit(id, nouveauProduit)
@@ -50,7 +55,22 @@ public class ProduitController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    @DeleteMapping("/produits/{id}")
+    @PutMapping("/{id}/archiver")
+    public ResponseEntity<Produit> archiverProduit(@PathVariable Long id) {
+        return produitService.changerStatut(id, false)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}/reactiver")
+    public ResponseEntity<Produit> reactiverProduit(@PathVariable Long id) {
+        return produitService.changerStatut(id, true)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    // Supprime seulement un produit jamais vendu (sinon : erreur 400, il faut l'archiver)
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> supprimerProduit(@PathVariable Long id) {
         if (produitService.supprimerProduit(id)) {
             return ResponseEntity.noContent().build();

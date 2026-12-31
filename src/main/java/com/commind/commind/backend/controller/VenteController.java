@@ -1,5 +1,6 @@
 package com.commind.commind.backend.controller;
 
+import com.commind.commind.backend.dto.PaiementRequete;
 import com.commind.commind.backend.dto.VenteReponse;
 import com.commind.commind.backend.dto.VenteRequete;
 import com.commind.commind.backend.service.VenteService;
@@ -40,5 +41,14 @@ public class VenteController {
     @PostMapping
     public ResponseEntity<VenteReponse> creerVente(@Valid @RequestBody VenteRequete requete) {
         return ResponseEntity.status(HttpStatus.CREATED).body(venteService.creerVente(requete));
+    }
+
+    // POST /ventes/{id}/paiements  {"montant": 10000, "mode": "ESPECES"}
+    @PostMapping("/{id}/paiements")
+    public ResponseEntity<VenteReponse> ajouterPaiement(@PathVariable Long id,
+                                                        @Valid @RequestBody PaiementRequete requete) {
+        return venteService.ajouterPaiement(id, requete)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }

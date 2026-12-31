@@ -34,6 +34,16 @@ public class Produit {
     @Column(nullable = false)
     private BigDecimal prix;
 
+    // Unité de vente : pièce, sac, boîte, kg, litre...
+    @NotBlank(message = "L'unité de vente est obligatoire")
+    @Column(nullable = false, columnDefinition = "varchar(30) not null default 'pièce'")
+    private String unite = "pièce";
+
+    // Un produit archivé n'apparaît plus dans la liste et ne peut plus être vendu,
+    // mais reste dans l'historique des ventes
+    @Column(nullable = false, columnDefinition = "boolean not null default true")
+    private Boolean actif = true;
+
     // Champs préparés pour la v2 (achats, stock, marges)
     @PositiveOrZero(message = "Le prix d'achat ne peut pas être négatif")
     private BigDecimal prixAchat;
@@ -85,6 +95,22 @@ public class Produit {
 
     public void setPrix(BigDecimal prix) {
         this.prix = prix;
+    }
+
+    public String getUnite() {
+        return unite;
+    }
+
+    public void setUnite(String unite) {
+        this.unite = unite;
+    }
+
+    public Boolean getActif() {
+        return actif;
+    }
+
+    public void setActif(Boolean actif) {
+        this.actif = actif;
     }
 
     public BigDecimal getPrixAchat() {

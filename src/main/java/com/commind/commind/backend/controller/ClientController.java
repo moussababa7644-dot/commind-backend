@@ -1,7 +1,9 @@
 package com.commind.commind.backend.controller;
 
+import com.commind.commind.backend.dto.DetteClientReponse;
 import com.commind.commind.backend.model.Client;
 import com.commind.commind.backend.service.ClientService;
+import com.commind.commind.backend.service.VenteService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,9 +24,17 @@ import java.util.List;
 public class ClientController {
 
     private final ClientService clientService;
+    private final VenteService venteService;
 
-    public ClientController(ClientService clientService) {
+    public ClientController(ClientService clientService, VenteService venteService) {
         this.clientService = clientService;
+        this.venteService = venteService;
+    }
+
+    // GET /clients/dettes -> les clients qui doivent de l'argent, du plus gros montant au plus petit
+    @GetMapping("/dettes")
+    public List<DetteClientReponse> carnetDeDettes() {
+        return venteService.carnetDeDettes();
     }
 
     // GET /clients            -> tous les clients

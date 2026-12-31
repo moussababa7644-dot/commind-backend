@@ -9,4 +9,7 @@ public interface VenteRepository extends JpaRepository<Vente, Long> {
 
     // Les ventes les plus récentes en premier
     List<Vente> findAllByOrderByDateVenteDesc();
+
+    // Les ventes rattachées à un client (pour le carnet de dettes)
+    List<Vente> findByClientIsNotNull();
 }

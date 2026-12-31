@@ -1,6 +1,7 @@
 package com.commind.commind.backend.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -34,5 +35,13 @@ public class GestionnaireErreurs {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public Map<String, String> gererRegleMetier(RegleMetierException exception) {
         return Map.of("erreur", exception.getMessage());
+    }
+
+    // JSON mal formé ou valeur inconnue (ex. mode de paiement mal écrit) -> 400
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> gererJsonIllisible(HttpMessageNotReadableException exception) {
+        return Map.of("erreur", "Données illisibles : vérifiez le format JSON et les valeurs "
+                + "(modes de paiement possibles : ESPECES, ORANGE_MONEY, MOOV_MONEY, VIREMENT, AUTRE)");
     }
 }

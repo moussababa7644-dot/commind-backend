@@ -1,6 +1,8 @@
 package com.commind.commind.backend.service;
 
+import com.commind.commind.backend.exception.RegleMetierException;
 import com.commind.commind.backend.model.Produit;
+import com.commind.commind.backend.repository.LigneVenteRepository;
 import com.commind.commind.backend.repository.ProduitRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,13 +18,16 @@ import java.util.Optional;
 public class ProduitService {
 
     private final ProduitRepository produitRepository;
+    private final LigneVenteRepository ligneVenteRepository;
 
-    public ProduitService(ProduitRepository produitRepository) {
+    public ProduitService(ProduitRepository produitRepository,
+                          LigneVenteRepository ligneVenteRepository) {
         this.produitRepository = produitRepository;
+        this.ligneVenteRepository = ligneVenteRepository;
     }
 
-    public List<Produit> listerProduits() {
-        return produitRepository.findAll();
+    public List<Produit> listerProduits(boolean inclureArchives) {
+        return inclureArchives ? produitRepository.findAll() : produitRepository.findByActifTrue();
     }
 
     public Optional<Produit> trouverProduit(Long id) {
@@ -32,6 +37,7 @@ public class ProduitService {
     @Transactional
     public Produit ajouterProduit(Produit produit) {
         produit.setId(null); // l'id est toujours généré par la base
+        produit.setActif(true);
         return produitRepository.save(produit);
     }
 
@@ -40,6 +46,7 @@ public class ProduitService {
         return produitRepository.findById(id).map(produit -> {
             produit.setNom(nouveauProduit.getNom());
             produit.setCategorie(nouveauProduit.getCategorie());
+            produit.setUnite(nouveauProduit.getUnite());
             produit.setPrix(nouveauProduit.getPrix());
             produit.setPrixAchat(nouveauProduit.getPrixAchat());
             if (nouveauProduit.getQuantiteStock() != null) {
@@ -53,9 +60,25 @@ public class ProduitService {
     }
 
     @Transactional
+    public Optional<Produit> changerStatut(Long id, boolean actif) {
+        return produitRepository.findById(id).map(produit -> {
+            produit.setActif(actif);
+            return produitRepository.save(produit);
+        });
+    }
+
+    /**
+     * Supprime un produit jamais vendu. Un produit déjà vendu doit être archivé :
+     * le supprimer casserait l'historique des ventes et des reçus.
+     */
+    @Transactional
     public boolean supprimerProduit(Long id) {
         if (!produitRepository.existsById(id)) {
             return false;
+        }
+        if (ligneVenteRepository.existsByProduitId(id)) {
+            throw new RegleMetierException(
+                    "Ce produit a déjà été vendu : il ne peut pas être supprimé, archivez-le à la place");
         }
         produitRepository.deleteById(id);
         return true;
